@@ -123,7 +123,7 @@ export class OllamaProvider implements AIProvider {
     const cfg = this.getConfig();
     const baseUrl = this.normalizeBaseUrl();
     const start = Date.now();
-    const timeoutMs = cfg.timeoutMs ?? 60000;
+    const timeoutMs = cfg.timeoutMs ?? 180000;
     const timeoutController = new AbortController();
     const timeoutId = setTimeout(() => timeoutController.abort(), timeoutMs);
     const combinedSignal = request.signal
@@ -142,9 +142,11 @@ export class OllamaProvider implements AIProvider {
           messages: request.messages,
           stream: useStream,
           format: request.expectJson ? 'json' : undefined,
+          keep_alive: '15m',
           options: {
             temperature: request.temperature ?? 0.4,
-            num_predict: request.maxTokens ?? 700,
+            num_predict: request.maxTokens ?? 450,
+            num_ctx: 2048,
           },
         }),
       });

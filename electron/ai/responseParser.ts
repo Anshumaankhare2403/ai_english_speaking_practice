@@ -72,6 +72,46 @@ export function parseTutorResponse(
   if (jsonText) {
     try {
       const parsed = JSON.parse(jsonText) as Record<string, unknown>;
+      const correctedSentence =
+        typeof parsed.corrected_sentence === 'string'
+          ? parsed.corrected_sentence.trim()
+          : userSentenceFallback;
+
+      const rawErrors = Array.isArray(parsed.grammar_errors) ? parsed.grammar_errors : [];
+      const normalizedErrors = rawErrors.flatMap((entry) => {
+        if (typeof entry === 'string' && entry.trim()) {
+          return [
+            {
+              original: userSentenceFallback || entry.trim(),
+              correction: correctedSentence || entry.trim(),
+              category: 'Grammar Tip',
+              explanation: entry.trim(),
+            },
+          ];
+        }
+        if (entry && typeof entry === 'object') {
+          return [entry];
+        }
+        return [];
+      });
+
+      const rawVocab = Array.isArray(parsed.new_vocabulary) ? parsed.new_vocabulary : [];
+      const normalizedVocab = rawVocab.flatMap((entry) => {
+        if (typeof entry === 'string' && entry.trim()) {
+          return [
+            {
+              word: entry.trim(),
+              meaning: `Vocabulary word highlighted from conversation: "${entry.trim()}"`,
+              example: correctedSentence || `Try using "${entry.trim()}" in a sentence.`,
+            },
+          ];
+        }
+        if (entry && typeof entry === 'object') {
+          return [entry];
+        }
+        return [];
+      });
+
       const normalized = {
         reply:
           typeof parsed.reply === 'string' && parsed.reply.trim()
@@ -79,12 +119,9 @@ export function parseTutorResponse(
             : typeof parsed.message === 'string' && parsed.message.trim()
               ? parsed.message.trim()
               : rawText.trim(),
-        corrected_sentence:
-          typeof parsed.corrected_sentence === 'string'
-            ? parsed.corrected_sentence.trim()
-            : userSentenceFallback,
-        grammar_errors: Array.isArray(parsed.grammar_errors) ? parsed.grammar_errors : [],
-        new_vocabulary: Array.isArray(parsed.new_vocabulary) ? parsed.new_vocabulary : [],
+        corrected_sentence: correctedSentence,
+        grammar_errors: normalizedErrors,
+        new_vocabulary: normalizedVocab,
         encouragement:
           typeof parsed.encouragement === 'string' && parsed.encouragement.trim()
             ? parsed.encouragement.trim()

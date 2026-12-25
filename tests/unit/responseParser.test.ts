@@ -57,6 +57,24 @@ describe('AI Response Parsing & Schema Validation', () => {
     expect(parsed.data.corrected_sentence).toBe('I have two brother.');
   });
 
+  it('normalizes string arrays emitted by compact 3B models into structured tutor objects', () => {
+    const raw = JSON.stringify({
+      reply: "Good try! You can say 'I went to college yesterday.'",
+      corrected_sentence: 'I went to college yesterday.',
+      grammar_errors: ["past tense 'go' should be 'went'"],
+      new_vocabulary: ['attended'],
+      encouragement: 'Keep practicing!',
+      next_question: 'Which class did you like most?',
+    });
+
+    const parsed = parseTutorResponse(raw, 'I go college yesterday');
+    expect(parsed.repaired).toBe(false);
+    expect(parsed.data.grammar_errors).toHaveLength(1);
+    expect(parsed.data.grammar_errors[0].explanation).toContain('went');
+    expect(parsed.data.new_vocabulary).toHaveLength(1);
+    expect(parsed.data.new_vocabulary[0].word).toBe('attended');
+  });
+
   it('parses 7-field grammar correction breakdown and recovers gracefully on malformed output', () => {
     const valid = JSON.stringify({
       originalSentence: 'She go home.',
