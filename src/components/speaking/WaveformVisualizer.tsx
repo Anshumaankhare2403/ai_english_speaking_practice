@@ -21,6 +21,8 @@ export function WaveformVisualizer({
 
     let rafId = 0;
     const dataArray = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
+    const styles = getComputedStyle(document.documentElement);
+    const inkColor = styles.getPropertyValue('--accent-primary').trim() || '#f2f0ec';
 
     const render = () => {
       const width = canvas.width;
@@ -38,7 +40,10 @@ export function WaveformVisualizer({
       for (let i = 0; i < barCount; i += 1) {
         let ratio = 0.08;
         if (active && dataArray) {
-          const binIdx = Math.min(dataArray.length - 1, Math.floor((i / barCount) * (dataArray.length * 0.65)));
+          const binIdx = Math.min(
+            dataArray.length - 1,
+            Math.floor((i / barCount) * (dataArray.length * 0.65))
+          );
           ratio = Math.max(0.1, dataArray[binIdx] / 255);
         } else if (active) {
           ratio = 0.25 + 0.15 * Math.sin(Date.now() / 160 + i * 0.5);
@@ -48,16 +53,11 @@ export function WaveformVisualizer({
         const x = i * (barWidth + gap);
         const y = (height - barHeight) / 2;
 
-        const grad = ctx.createLinearGradient(0, y, 0, y + barHeight);
-        if (accent === 'emerald') {
-          grad.addColorStop(0, '#34d399');
-          grad.addColorStop(1, '#38bdf8');
-        } else {
-          grad.addColorStop(0, '#38bdf8');
-          grad.addColorStop(1, '#818cf8');
-        }
-
-        ctx.fillStyle = active ? grad : 'rgba(148, 163, 184, 0.28)';
+        ctx.fillStyle = active
+          ? accent === 'emerald'
+            ? '#22c55e'
+            : inkColor
+          : 'rgba(140, 137, 128, 0.30)';
         ctx.beginPath();
         ctx.roundRect(x, y, barWidth, barHeight, 4);
         ctx.fill();

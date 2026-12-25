@@ -130,10 +130,10 @@ export function PronunciationCoachPage() {
       </div>
 
       {/* Honest limitation disclosure required by specification */}
-      <div className="flex items-start gap-3 rounded-2xl border border-sky-500/25 bg-sky-500/10 p-4 text-xs text-sky-200">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
+      <div className="flex items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-xs text-[var(--text-secondary)]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-primary)]" />
         <div>
-          <span className="font-semibold">Transparent Assessment Note:</span> SpeakMate AI checks pronunciation by comparing your speech recognition transcript (word accuracy, missing words, and word substitutions) alongside phonetic articulation tips. It does not claim acoustic phoneme-level scoring without a dedicated phonetic alignment model.
+          <span className="font-semibold text-[var(--text-primary)]">Transparent Assessment Note:</span> SpeakMate AI checks pronunciation by comparing your speech recognition transcript (word accuracy, missing words, and word substitutions) alongside phonetic articulation tips. It does not claim acoustic phoneme-level scoring without a dedicated phonetic alignment model.
         </div>
       </div>
 
@@ -150,12 +150,12 @@ export function PronunciationCoachPage() {
                 }}
                 className={`rounded-xl border p-3 text-left transition-colors cursor-pointer ${
                   selected?.id === p.id
-                    ? 'border-sky-400 bg-sky-500/15'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-sky-500/40'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 ring-1 ring-[var(--accent-primary)]/35'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--accent-primary)]/40'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-sky-400">{p.focus}</span>
+                  <span className="text-xs font-semibold text-[var(--text-primary)]">{p.focus}</span>
                   <Badge variant="muted">{p.difficulty}</Badge>
                 </div>
                 <p className="mt-1 text-sm font-medium">{p.text}</p>
@@ -230,12 +230,12 @@ export function PronunciationCoachPage() {
                           key={idx}
                           className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
                             w.status === 'matched'
-                              ? 'bg-emerald-500/15 text-emerald-300'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                               : w.status === 'substituted'
-                                ? 'bg-amber-500/15 text-amber-300'
+                                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                                 : w.status === 'missing'
-                                  ? 'bg-rose-500/15 text-rose-300'
-                                  : 'bg-slate-500/20 text-slate-300'
+                                  ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                  : 'bg-[var(--bg-muted)] text-[var(--text-secondary)]'
                           }`}
                         >
                           {w.status === 'matched' && w.expected}

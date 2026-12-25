@@ -20,28 +20,26 @@ export function TopStatusBar() {
   const modeLabel = (settings?.aiMode ?? 'auto').toUpperCase();
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/80 px-6 backdrop-blur-md">
-      <div className="flex items-center gap-3">
+    <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/85 px-6 backdrop-blur-md">
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => navigate('/models')}
-          className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-sky-500/40 cursor-pointer transition-colors"
+          className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/40 cursor-pointer transition-colors"
           title="Open AI Model Manager"
         >
           {activeProvider === 'none' ? (
-            <WifiOff className="h-3.5 w-3.5 text-amber-400" />
+            <WifiOff className="h-3.5 w-3.5 text-amber-500" />
           ) : (
-            <Wifi className="h-3.5 w-3.5 text-emerald-400" />
+            <Wifi className="h-3.5 w-3.5 text-emerald-500" />
           )}
           <span>Mode: {modeLabel}</span>
           <span className="text-[var(--text-muted)]">•</span>
           <span
             className={
-              activeProvider === 'ollama'
-                ? 'text-emerald-400'
-                : activeProvider === 'cloud'
-                  ? 'text-sky-400'
-                  : 'text-amber-400'
+              activeProvider === 'none'
+                ? 'text-amber-500 font-semibold'
+                : 'text-emerald-500 font-semibold'
             }
           >
             {activeProvider === 'ollama'
@@ -58,8 +56,8 @@ export function TopStatusBar() {
           </Badge>
         )}
 
-        <Badge variant="emerald">
-          <Flame className="h-3.5 w-3.5" />
+        <Badge variant="muted">
+          <Flame className="h-3.5 w-3.5 text-amber-500" />
           <span>{dashboard?.streak.currentStreak ?? 0}d streak</span>
         </Badge>
       </div>
@@ -76,12 +74,11 @@ export function TopStatusBar() {
         </Button>
 
         <Button
-          variant="ghost"
+          variant="default"
           size="sm"
           onClick={() => navigate('/speaking')}
-          className="text-emerald-400 hover:text-emerald-300"
         >
-          <Sparkles className="h-4 w-4" />
+          <Sparkles className="h-3.5 w-3.5" />
           <span>Practice Now</span>
         </Button>
 
@@ -90,13 +87,13 @@ export function TopStatusBar() {
           size="icon"
           onClick={handleToggleTheme}
           aria-label="Toggle color theme"
-          title={`Switch to ${settings?.theme === 'dark' ? 'light' : 'dark'} theme`}
+          title={`Switch to ${settings?.theme === 'dark' ? 'Alabaster Light' : 'Obsidian Dark'} theme`}
           className="h-8 w-8 rounded-lg"
         >
           {settings?.theme === 'dark' ? (
             <Sun className="h-4 w-4 text-amber-400" />
           ) : (
-            <Moon className="h-4 w-4 text-sky-500" />
+            <Moon className="h-4 w-4 text-[var(--text-primary)]" />
           )}
         </Button>
       </div>

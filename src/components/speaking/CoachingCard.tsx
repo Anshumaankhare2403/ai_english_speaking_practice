@@ -60,7 +60,7 @@ export function CoachingCard({
         className="flex w-full items-center justify-between text-left font-medium text-[var(--text-secondary)] cursor-pointer"
       >
         <span className="flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-sky-400" />
+          <Sparkles className="h-3.5 w-3.5 text-[var(--text-primary)]" />
           <span>Gentle Coaching Feedback</span>
           {grammarErrors.length > 0 && (
             <Badge variant="amber">{grammarErrors.length} grammar tip{grammarErrors.length > 1 ? 's' : ''}</Badge>
@@ -95,9 +95,9 @@ export function CoachingCard({
           )}
 
           {professionalUpgrade && (
-            <div className="rounded-lg border border-sky-500/20 bg-sky-500/10 p-2.5">
-              <div className="font-semibold text-sky-400">Professional Interview Upgrade</div>
-              <p className="mt-1 text-sm text-[var(--text-primary)]">{professionalUpgrade}</p>
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-2.5">
+              <div className="font-semibold text-[var(--text-primary)]">Professional Interview Upgrade</div>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">{professionalUpgrade}</p>
             </div>
           )}
 
@@ -131,7 +131,7 @@ export function CoachingCard({
                     className="flex items-start justify-between gap-3 rounded-lg bg-[var(--bg-card)] p-2.5"
                   >
                     <div>
-                      <div className="font-semibold text-sky-400">{v.word}</div>
+                      <div className="font-semibold text-[var(--text-primary)]">{v.word}</div>
                       <div className="text-[var(--text-secondary)]">{v.meaning}</div>
                       {v.example && (
                         <div className="mt-0.5 italic text-[var(--text-muted)]">

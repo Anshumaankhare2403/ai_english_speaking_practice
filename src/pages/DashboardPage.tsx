@@ -20,6 +20,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { SpeakMateDomeMark } from '@/components/brand/SpeakMateLogo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,20 +54,25 @@ export function DashboardPage() {
   return (
     <div className="space-y-6" data-testid="dashboard-page">
       {/* Hero Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-gradient-to-br from-sky-500/10 via-[var(--bg-card)] to-emerald-500/10 p-6 md:flex-row md:items-center">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="default">CEFR Level {user.level}</Badge>
-            <Badge variant="emerald">
-              <Flame className="h-3.5 w-3.5" /> {streak.currentStreak} day streak
-            </Badge>
+      <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 md:flex-row md:items-center">
+        <div className="flex items-start gap-4">
+          <div className="hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-elevated)] p-3 text-[var(--text-primary)] sm:block">
+            <SpeakMateDomeMark sizePx={56} />
           </div>
-          <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-            Welcome back, {user.name}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Goal: {user.learningGoal}
-          </p>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="default">CEFR Level {user.level}</Badge>
+              <Badge variant="emerald">
+                <Flame className="h-3.5 w-3.5" /> {streak.currentStreak} day streak
+              </Badge>
+            </div>
+            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+              Welcome back, {user.name}
+            </h1>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              Goal: {user.learningGoal}
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -194,13 +200,14 @@ export function DashboardPage() {
                 <Bar
                   dataKey="speakingMinutes"
                   name="Speaking (min)"
-                  fill="#38bdf8"
+                  fill="currentColor"
+                  className="text-[var(--text-primary)]"
                   radius={[6, 6, 0, 0]}
                 />
                 <Bar
                   dataKey="sentencesPracticed"
                   name="Sentences Practiced"
-                  fill="#34d399"
+                  fill="#8c8980"
                   radius={[6, 6, 0, 0]}
                 />
               </BarChart>

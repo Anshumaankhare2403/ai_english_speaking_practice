@@ -20,6 +20,7 @@ import type {
   TutorGrammarError,
   TutorVocabularyItem,
 } from '@/shared/types';
+import { SpeakMateDomeMark } from '@/components/brand/SpeakMateLogo';
 import { CoachingCard } from '@/components/speaking/CoachingCard';
 import { MicrophoneButton } from '@/components/speaking/MicrophoneButton';
 import { WaveformVisualizer } from '@/components/speaking/WaveformVisualizer';
@@ -447,8 +448,8 @@ export function SpeakingPracticePage() {
             data-testid={`category-${cat.id}`}
             className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               category === cat.id
-                ? 'border-sky-400 bg-sky-500/15 text-sky-400'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-sky-500/40'
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/40'
             }`}
           >
             {cat.label}
@@ -471,15 +472,16 @@ export function SpeakingPracticePage() {
           <div className="flex-1 space-y-4 overflow-y-auto p-5" data-testid="conversation-transcript">
             {messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
-                <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-400">
-                  <Mic className="h-7 w-7" />
+                <div className="mb-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-elevated)] p-4 text-[var(--text-primary)]">
+                  <SpeakMateDomeMark sizePx={64} />
                 </div>
+                <div className="editorial-kicker mb-1">SpeakMate English Studio</div>
                 <h2 className="text-lg font-semibold">Ready to Practice English?</h2>
                 <p className="mt-1 max-w-md text-sm text-[var(--text-muted)]">
                   Pick any topic above and click &ldquo;New Topic Session&rdquo;, or tap the microphone button below to begin speaking.
                 </p>
                 {aiStatus?.activeProviderPreview === 'none' && (
-                  <p className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-300">
+                  <p className="mt-3 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2 text-xs font-medium text-amber-700 dark:text-amber-300">
                     No AI provider is active yet. Open AI Model Manager to connect Ollama or a Cloud API key.
                   </p>
                 )}
@@ -498,13 +500,13 @@ export function SpeakingPracticePage() {
                     <div
                       className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${
                         isUser
-                          ? 'bg-sky-500 text-slate-950 font-medium'
+                          ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-medium'
                           : 'border border-[var(--border-subtle)] bg-[var(--bg-card-elevated)] text-[var(--text-primary)]'
                       }`}
                     >
                       <p className="leading-relaxed">{msg.content}</p>
                       {!isUser && msg.nextQuestion && (
-                        <p className="mt-2 font-semibold text-sky-400">
+                        <p className="mt-2 font-semibold text-[var(--text-primary)] underline decoration-[var(--border-subtle)] underline-offset-4">
                           {msg.nextQuestion}
                         </p>
                       )}
@@ -683,7 +685,7 @@ export function SpeakingPracticePage() {
                 </p>
 
                 {micError && (
-                  <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-2.5 text-center text-xs text-rose-300">
+                  <p className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-2.5 text-center text-xs font-medium text-rose-700 dark:text-rose-300">
                     {micError}
                   </p>
                 )}

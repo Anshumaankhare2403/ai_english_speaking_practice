@@ -139,9 +139,9 @@ export function LearningProgressPage() {
                   type="monotone"
                   dataKey="speakingMinutes"
                   name="Speaking Minutes"
-                  stroke="#38bdf8"
-                  fill="#38bdf8"
-                  fillOpacity={0.2}
+                  stroke="#9b9891"
+                  fill="#9b9891"
+                  fillOpacity={0.22}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -216,7 +216,7 @@ export function LearningProgressPage() {
               key={week.week}
               className={`rounded-2xl border p-4 space-y-3 ${
                 week.isRecommendedNext
-                  ? 'border-sky-400 bg-sky-500/10'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/8'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-card-elevated)]'
               }`}
             >

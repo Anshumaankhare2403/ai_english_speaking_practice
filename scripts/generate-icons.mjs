@@ -5,31 +5,47 @@ import zlib from 'node:zlib';
 const assetsDir = path.resolve(process.cwd(), 'assets');
 fs.mkdirSync(assetsDir, { recursive: true });
 
-// 1. Clean SVG icon representing SpeakMate AI (microphone waveform + warm sapphire/emerald glow)
+// Generate deterministic stipple dots for the SVG brand icon
+let seed = 42197;
+function rand() {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+
+const stippleSvgCircles = [];
+for (let i = 0; i < 480; i += 1) {
+  const angle = rand() * Math.PI;
+  const dist = 68 * (0.45 + 0.54 * Math.pow(rand(), 0.45));
+  const x = 128 + Math.cos(angle) * dist;
+  const y = 148 - Math.sin(angle) * dist;
+  const nx = (x - 60) / 136;
+  const ny = (148 - y) / 68;
+  if (nx * 0.6 + ny * 0.55 > 0.4 || dist > 56) {
+    stippleSvgCircles.push(
+      `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.9 + rand() * 1.6).toFixed(1)}" fill="white" fill-opacity="${(0.55 + rand() * 0.45).toFixed(2)}"/>`
+    );
+  }
+}
+
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#1e293b"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#34d399"/>
-    </linearGradient>
+    <clipPath id="dome">
+      <path d="M56 148 A72 72 0 0 1 200 148 Z"/>
+    </clipPath>
+    <mask id="stipple">
+      <rect width="256" height="256" fill="black"/>
+      <path d="M56 148 C62 104 92 84 124 84 C148 84 162 110 174 148 Z" fill="white"/>
+      ${stippleSvgCircles.join('\n      ')}
+    </mask>
   </defs>
-  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)" stroke="#334155" stroke-width="4"/>
-  <circle cx="128" cy="128" r="76" fill="none" stroke="url(#accent)" stroke-width="5" stroke-opacity="0.28"/>
-  <rect x="108" y="64" width="40" height="72" rx="20" fill="url(#accent)"/>
-  <path d="M84 118a44 44 0 0 0 88 0" fill="none" stroke="url(#accent)" stroke-width="11" stroke-linecap="round"/>
-  <line x1="128" y1="162" x2="128" y2="190" stroke="url(#accent)" stroke-width="11" stroke-linecap="round"/>
-  <line x1="102" y1="190" x2="154" y2="190" stroke="url(#accent)" stroke-width="11" stroke-linecap="round"/>
-  <line x1="60" y1="108" x2="60" y2="144" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" stroke-opacity="0.8"/>
-  <line x1="196" y1="108" x2="196" y2="144" stroke="#34d399" stroke-width="8" stroke-linecap="round" stroke-opacity="0.8"/>
+  <rect x="10" y="10" width="236" height="236" rx="52" fill="#F2F0EC" stroke="#D8D4CC" stroke-width="4"/>
+  <rect x="52" y="72" width="152" height="80" fill="#191918" clip-path="url(#dome)" mask="url(#stipple)"/>
+  <text x="128" y="184" text-anchor="middle" font-family="Arial Black, Segoe UI, sans-serif" font-weight="900" font-size="25" letter-spacing="4" fill="#191918">SPEAKMATE</text>
+  <text x="128" y="206" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="5" fill="#57534E">ENGLISH™</text>
 </svg>
 `;
 fs.writeFileSync(path.join(assetsDir, 'icon.svg'), svg, 'utf8');
 
-// 2. Render clean anti-aliased 256x256 RGBA PNG directly in Node (no extra native deps)
 function crc32(buf) {
   let c = 0xffffffff;
   for (let i = 0; i < buf.length; i++) {
@@ -53,22 +69,27 @@ function pngChunk(type, data) {
 function renderIconPng(size) {
   const raw = Buffer.alloc((size * 4 + 1) * size);
   const cx = size / 2;
-  const cy = size / 2;
+  const baseLineY = size * 0.62;
+  const domeR = size * 0.30;
+
+  let pSeed = 918273;
+  const hashNoise = (x, y) => {
+    const h = Math.sin(x * 12.9898 + y * 78.233 + pSeed) * 43758.5453;
+    return h - Math.floor(h);
+  };
 
   for (let y = 0; y < size; y++) {
     const rowStart = y * (size * 4 + 1);
-    raw[rowStart] = 0; // filter none
+    raw[rowStart] = 0;
     for (let x = 0; x < size; x++) {
-      const nx = x / size;
-      const ny = y / size;
       const px = rowStart + 1 + x * 4;
 
-      // Rounded rect mask
       const margin = size * 0.04;
-      const radius = size * 0.22;
+      const radius = size * 0.20;
       const dx = Math.max(margin + radius - x, 0, x - (size - margin - radius));
       const dy = Math.max(margin + radius - y, 0, y - (size - margin - radius));
       const distCorner = Math.hypot(dx, dy);
+
       if (distCorner > radius + 1) {
         raw[px] = 0;
         raw[px + 1] = 0;
@@ -77,56 +98,49 @@ function renderIconPng(size) {
         continue;
       }
 
-      // Base gradient (#0f172a -> #1e293b)
-      const t = (nx + ny) * 0.5;
-      let r = Math.round(15 + t * 15);
-      let g = Math.round(23 + t * 18);
-      let b = Math.round(42 + t * 17);
+      // Warm Alabaster paper background (#F2F0EC)
+      let r = 242;
+      let g = 240;
+      let b = 236;
       let a = 255;
-      if (distCorner > radius - 1) {
-        a = Math.round(Math.max(0, Math.min(1, radius + 1 - distCorner)) * 255);
+
+      if (distCorner > radius - 1.2) {
+        a = Math.round(Math.max(0, Math.min(1, radius + 1.2 - distCorner)) * 255);
       }
 
-      // Outer subtle glow ring
-      const distCenter = Math.hypot(x - cx, y - cy);
-      if (Math.abs(distCenter - size * 0.31) < size * 0.012) {
-        r = 56;
-        g = 189;
-        b = 248;
+      // Subtle border
+      if (distCorner > radius - 4 && distCorner <= radius - 1) {
+        r = 216;
+        g = 212;
+        b = 204;
       }
 
-      // Microphone capsule (center pill)
-      const capsuleW = size * 0.085;
-      const capsuleTop = size * 0.26;
-      const capsuleBot = size * 0.53;
-      const inCapsule =
-        (Math.abs(x - cx) <= capsuleW && y >= capsuleTop + capsuleW && y <= capsuleBot - capsuleW) ||
-        Math.hypot(x - cx, y - (capsuleTop + capsuleW)) <= capsuleW ||
-        Math.hypot(x - cx, y - (capsuleBot - capsuleW)) <= capsuleW;
+      // Rising half-dome centered at (cx, baseLineY) with organic stippled upper-right fade
+      const rx = x - cx;
+      const ry = baseLineY - y;
+      const d = Math.hypot(rx, ry);
+      if (ry >= 0 && d <= domeR) {
+        const nx = (rx + domeR) / (domeR * 2); // 0 left .. 1 right
+        const ny = ry / domeR; // 0 bottom .. 1 top
+        const rimRatio = d / domeR;
+        const density = 1.95 - (nx * 1.08 + ny * 0.96) - Math.max(0, rimRatio - 0.68) * 1.5;
+        const n = hashNoise(x, y);
+        if (n < density) {
+          r = 25;
+          g = 25;
+          b = 24;
+        }
+      }
 
-      // U-arc cradle
-      const arcDist = Math.hypot(x - cx, y - size * 0.47);
-      const inArc =
-        y >= size * 0.47 &&
-        Math.abs(arcDist - size * 0.175) <= size * 0.022;
-
-      // Stand stem & base
-      const inStem =
-        Math.abs(x - cx) <= size * 0.022 && y >= size * 0.645 && y <= size * 0.75;
-      const inBase =
-        Math.abs(y - size * 0.75) <= size * 0.022 && Math.abs(x - cx) <= size * 0.105;
-
-      // Side waveform bars
-      const inLeftBar =
-        Math.abs(x - size * 0.23) <= size * 0.018 && y >= size * 0.42 && y <= size * 0.56;
-      const inRightBar =
-        Math.abs(x - size * 0.77) <= size * 0.018 && y >= size * 0.42 && y <= size * 0.56;
-
-      if (inCapsule || inArc || inStem || inBase || inLeftBar || inRightBar) {
-        // Sky -> Emerald accent gradient
-        r = Math.round(56 + nx * (52 - 56));
-        g = Math.round(189 + ny * (211 - 189));
-        b = Math.round(248 + nx * (153 - 248));
+      // Clean geometric underline / bar representing the wordmark anchor
+      if (
+        y >= size * 0.70 &&
+        y <= size * 0.765 &&
+        Math.abs(x - cx) <= size * 0.29
+      ) {
+        r = 25;
+        g = 25;
+        b = 24;
       }
 
       raw[px] = r;
@@ -139,11 +153,8 @@ function renderIconPng(size) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(size, 0);
   ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
-  ihdr[10] = 0;
-  ihdr[11] = 0;
-  ihdr[12] = 0;
+  ihdr[8] = 8;
+  ihdr[9] = 6;
 
   const compressed = zlib.deflateSync(raw, { level: 9 });
   return Buffer.concat([
@@ -157,21 +168,20 @@ function renderIconPng(size) {
 const png256 = renderIconPng(256);
 fs.writeFileSync(path.join(assetsDir, 'icon.png'), png256);
 
-// 3. Wrap PNG inside Windows .ico container (Vista+ supports PNG-compressed 256x256 icon entries)
 const icoHeader = Buffer.alloc(6);
-icoHeader.writeUInt16LE(0, 0); // reserved
-icoHeader.writeUInt16LE(1, 2); // type = icon
-icoHeader.writeUInt16LE(1, 4); // count = 1
+icoHeader.writeUInt16LE(0, 0);
+icoHeader.writeUInt16LE(1, 2);
+icoHeader.writeUInt16LE(1, 4);
 
 const entry = Buffer.alloc(16);
-entry[0] = 0; // 256px width (0 means 256 in ICO)
-entry[1] = 0; // 256px height
-entry[2] = 0; // color palette
-entry[3] = 0; // reserved
-entry.writeUInt16LE(1, 4); // color planes
-entry.writeUInt16LE(32, 6); // bpp
+entry[0] = 0;
+entry[1] = 0;
+entry[2] = 0;
+entry[3] = 0;
+entry.writeUInt16LE(1, 4);
+entry.writeUInt16LE(32, 6);
 entry.writeUInt32LE(png256.length, 8);
-entry.writeUInt32LE(6 + 16, 12); // image offset
+entry.writeUInt32LE(22, 12);
 
 fs.writeFileSync(path.join(assetsDir, 'icon.ico'), Buffer.concat([icoHeader, entry, png256]));
-console.log('Generated assets/icon.svg, assets/icon.png, and assets/icon.ico');
+console.log('Generated editorial stippled dome assets/icon.svg, icon.png, and icon.ico');

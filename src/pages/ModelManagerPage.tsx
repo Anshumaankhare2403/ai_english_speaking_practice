@@ -312,8 +312,8 @@ function ModelManagerInner() {
           data-testid="ai-connection-test-result"
           className={`flex items-center gap-2 rounded-xl border p-3.5 text-sm ${
             testResult.success
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-              : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+              : 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300'
           }`}
         >
           {testResult.success ? (
@@ -360,7 +360,7 @@ function ModelManagerInner() {
               onClick={() => void handleModeChange(item.mode)}
               className={`rounded-xl border p-4 text-left transition-all cursor-pointer ${
                 settings?.aiMode === item.mode
-                  ? 'border-sky-400 bg-sky-500/15 ring-1 ring-sky-400/50'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 ring-1 ring-[var(--accent-primary)]/40'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-card-elevated)]'
               }`}
             >
@@ -524,7 +524,7 @@ function ModelManagerInner() {
                     }}
                     className={`rounded-lg border px-2.5 py-1 text-xs cursor-pointer ${
                       cloudProvider === p.id
-                        ? 'border-sky-400 bg-sky-500/15 text-sky-400'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-card-elevated)]'
                     }`}
                   >
@@ -617,7 +617,7 @@ function ModelManagerInner() {
                   onClick={() => setWhisperModel(m)}
                   className={`rounded-lg border py-2 text-center font-medium cursor-pointer ${
                     whisperModel === m
-                      ? 'border-sky-400 bg-sky-500/15 text-sky-400'
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-card-elevated)]'
                   }`}
                 >
@@ -682,7 +682,7 @@ function ModelManagerInner() {
             <div className="my-5 space-y-3">
               <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]">
                 <div
-                  className="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-100"
+                  className="h-full bg-[var(--accent-primary)] transition-all duration-100"
                   style={{ width: `${micTestActive ? Math.max(8, micLevel) : 0}%` }}
                 />
               </div>

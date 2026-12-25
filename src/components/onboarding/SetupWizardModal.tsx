@@ -4,11 +4,11 @@ import {
   Cpu,
   Mic,
   ShieldCheck,
-  Sparkles,
   Volume2,
   XCircle,
 } from 'lucide-react';
 import type { AIMode, EnglishLevel } from '@/shared/types';
+import { SpeakMateDomeMark } from '@/components/brand/SpeakMateLogo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -146,9 +146,9 @@ function SetupWizardInner() {
     >
       <DialogContent className="max-w-2xl" hideClose={!user?.onboardingCompleted}>
         <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
-              <Sparkles className="h-5 w-5" />
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-12 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-elevated)] text-[var(--text-primary)]">
+              <SpeakMateDomeMark sizePx={36} />
             </div>
             <div>
               <DialogTitle>SpeakMate AI Setup Wizard</DialogTitle>
@@ -212,8 +212,8 @@ function SetupWizardInner() {
                     onClick={() => setLevel(item.level)}
                     className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
                       level === item.level
-                        ? 'border-sky-400 bg-sky-500/15 ring-1 ring-sky-400/50'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-card-elevated)] hover:border-sky-500/40'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 ring-1 ring-[var(--accent-primary)]/40'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-card-elevated)] hover:border-[var(--accent-primary)]/35'
                     }`}
                   >
                     <div className="text-sm font-semibold text-[var(--text-primary)]">
@@ -260,7 +260,7 @@ function SetupWizardInner() {
                     onClick={() => setAiMode(opt.mode)}
                     className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
                       aiMode === opt.mode
-                        ? 'border-emerald-400 bg-emerald-500/15 ring-1 ring-emerald-400/50'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 ring-1 ring-[var(--accent-primary)]/40'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-card-elevated)]'
                     }`}
                   >
@@ -355,7 +355,7 @@ function SetupWizardInner() {
         {step === 3 && (
           <div className="space-y-4">
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-elevated)] p-5 text-center">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-sky-500/15 text-sky-400">
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)]">
                 <Mic className="h-7 w-7" />
               </div>
               <h4 className="text-base font-semibold">Quick Microphone Check</h4>
@@ -366,7 +366,7 @@ function SetupWizardInner() {
               <div className="mx-auto mt-4 max-w-sm">
                 <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]">
                   <div
-                    className="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-100"
+                    className="h-full bg-[var(--accent-primary)] transition-all duration-100"
                     style={{ width: `${micTesting ? Math.max(12, micEnergy) : micVerified ? 35 : 0}%` }}
                   />
                 </div>

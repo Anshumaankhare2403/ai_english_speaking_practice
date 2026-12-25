@@ -19,11 +19,11 @@ export function MicrophoneButton({
   onPushEnd,
 }: MicrophoneButtonProps) {
   return (
-    <div className="relative flex items-center justify-center">
+    <div className="relative flex items-center justify-center py-2">
       {recording && (
         <>
-          <span className="animate-pulse-ring absolute h-24 w-24 rounded-full bg-rose-500/30" />
-          <span className="animate-pulse-ring absolute h-28 w-28 rounded-full bg-sky-500/20 [animation-delay:0.4s]" />
+          <span className="animate-pulse-ring absolute h-24 w-24 rounded-full border-2 border-rose-500/50 bg-rose-500/15" />
+          <span className="animate-pulse-ring absolute h-28 w-28 rounded-full border border-[var(--accent-primary)]/30 [animation-delay:0.45s]" />
         </>
       )}
 
@@ -37,10 +37,10 @@ export function MicrophoneButton({
         onPointerLeave={pushToTalk && recording ? onPushEnd : undefined}
         aria-label={recording ? 'Stop recording' : 'Start speaking'}
         className={cn(
-          'relative z-10 flex h-20 w-20 items-center justify-center rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400/50 disabled:opacity-50 cursor-pointer shadow-xl',
+          'relative z-10 flex h-20 w-20 items-center justify-center rounded-full border transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent-primary)]/30 disabled:opacity-45 cursor-pointer shadow-lg',
           recording
-            ? 'bg-gradient-to-br from-rose-500 to-orange-500 text-white scale-105 shadow-rose-500/30'
-            : 'bg-gradient-to-br from-sky-400 to-emerald-400 text-slate-950 hover:scale-105 shadow-sky-500/30'
+            ? 'border-rose-400 bg-rose-600 text-white scale-105'
+            : 'border-[var(--border-subtle)] bg-[var(--accent-primary)] text-[var(--accent-contrast)] hover:scale-105'
         )}
       >
         {recording ? (

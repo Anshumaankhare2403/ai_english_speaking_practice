@@ -142,7 +142,7 @@ function SettingsInner() {
                     onClick={() => setLevel(lvl)}
                     className={`rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                       level === lvl
-                        ? 'border-sky-400 bg-sky-500/15 text-sky-400'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)]'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-card-elevated)]'
                     }`}
                   >
@@ -265,27 +265,27 @@ function SettingsInner() {
 
             <div className="flex items-center justify-between rounded-xl bg-[var(--bg-card-elevated)] p-3">
               <div>
-                <div className="font-medium text-[var(--text-primary)]">Theme Appearance</div>
-                <div className="text-[11px] text-[var(--text-muted)]">
-                  Dark mode is default for comfortable evening study
+                  <div className="font-medium text-[var(--text-primary)]">Theme Appearance</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">
+                    Obsidian Dark or Alabaster Light studio palette
+                  </div>
                 </div>
-              </div>
-              <div className="flex gap-1.5">
-                <Button
-                  size="sm"
-                  variant={theme === 'dark' ? 'default' : 'outline'}
-                  onClick={() => setTheme('dark')}
-                >
-                  Dark
-                </Button>
-                <Button
-                  size="sm"
-                  variant={theme === 'light' ? 'default' : 'outline'}
-                  onClick={() => setTheme('light')}
-                >
-                  Light
-                </Button>
-              </div>
+                <div className="flex gap-1.5">
+                  <Button
+                    size="sm"
+                    variant={theme === 'dark' ? 'default' : 'outline'}
+                    onClick={() => setTheme('dark')}
+                  >
+                    Obsidian
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={theme === 'light' ? 'default' : 'outline'}
+                    onClick={() => setTheme('light')}
+                  >
+                    Alabaster
+                  </Button>
+                </div>
             </div>
           </CardContent>
         </Card>
@@ -368,7 +368,7 @@ function SettingsInner() {
               </Button>
             ) : (
               <div className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-1.5">
-                <span className="text-rose-300">Erase all conversations & progress?</span>
+                <span className="text-rose-700 dark:text-rose-300">Erase all conversations & progress?</span>
                 <Button size="sm" variant="danger" onClick={() => void handleClearHistory()}>
                   Confirm Delete
                 </Button>

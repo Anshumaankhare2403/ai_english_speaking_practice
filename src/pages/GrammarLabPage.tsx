@@ -220,7 +220,7 @@ export function GrammarLabPage() {
               onClick={() => setDifficulty(tier)}
               className={`rounded-full border px-3 py-1 text-xs font-medium capitalize cursor-pointer ${
                 difficulty === tier
-                  ? 'border-sky-400 bg-sky-500/15 text-sky-400'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
               }`}
             >
@@ -239,7 +239,7 @@ export function GrammarLabPage() {
             onClick={() => setTopic(t)}
             className={`rounded-lg px-2.5 py-1 text-xs transition-colors cursor-pointer ${
               topic === t
-                ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30'
+                ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold'
                 : 'bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -269,7 +269,7 @@ export function GrammarLabPage() {
                     }}
                     className={`shrink-0 rounded-xl border px-3 py-2 text-left text-xs cursor-pointer ${
                       selectedEx?.id === ex.id
-                        ? 'border-sky-400 bg-sky-500/15'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 ring-1 ring-[var(--accent-primary)]/35'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-card-elevated)]'
                     }`}
                   >
@@ -310,8 +310,8 @@ export function GrammarLabPage() {
                     <div
                       className={`flex items-center gap-2 rounded-lg p-3 text-sm ${
                         attemptResult.isCorrect
-                          ? 'bg-emerald-500/10 text-emerald-300'
-                          : 'bg-rose-500/10 text-rose-300'
+                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
                       }`}
                     >
                       {attemptResult.isCorrect ? (

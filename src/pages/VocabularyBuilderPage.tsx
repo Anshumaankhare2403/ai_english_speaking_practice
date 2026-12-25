@@ -252,7 +252,7 @@ export function VocabularyBuilderPage() {
                   onClick={() => setStatusFilter(s)}
                   className={`rounded-lg px-3 py-1.5 text-xs capitalize cursor-pointer ${
                     statusFilter === s
-                      ? 'bg-sky-500/20 text-sky-400 ring-1 ring-sky-500/30'
+                      ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold'
                       : 'bg-[var(--bg-card)] text-[var(--text-muted)]'
                   }`}
                 >
@@ -269,7 +269,7 @@ export function VocabularyBuilderPage() {
                   onClick={() => setDifficultyFilter(d)}
                   className={`rounded-lg px-3 py-1.5 text-xs capitalize cursor-pointer ${
                     difficultyFilter === d
-                      ? 'bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/30'
+                      ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold'
                       : 'bg-[var(--bg-card)] text-[var(--text-muted)]'
                   }`}
                 >
@@ -293,7 +293,7 @@ export function VocabularyBuilderPage() {
                 <CardHeader className="pb-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <CardTitle className="text-lg text-sky-400">{item.word}</CardTitle>
+                      <CardTitle className="text-lg text-[var(--text-primary)]">{item.word}</CardTitle>
                       {item.phonetic && (
                         <div className="font-mono text-xs text-[var(--text-muted)]">
                           {item.phonetic}

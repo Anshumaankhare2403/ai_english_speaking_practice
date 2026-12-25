@@ -14,13 +14,13 @@ export function Progress({
   return (
     <ProgressPrimitive.Root
       className={cn(
-        'relative h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]',
+        'relative h-2 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]',
         className
       )}
     >
       <ProgressPrimitive.Indicator
         className={cn(
-          'h-full w-full flex-1 bg-gradient-to-r from-sky-400 to-emerald-400 transition-transform duration-300',
+          'h-full w-full flex-1 bg-[var(--accent-primary)] transition-transform duration-300',
           indicatorClassName
         )}
         style={{ transform: `translateX(-${100 - clamped}%)` }}
