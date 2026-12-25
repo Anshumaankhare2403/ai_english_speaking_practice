@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-electron/
+release/
+build-native/
+
+# Local SQLite databases and runtime audio
+*.db
+*.db-shm
+*.db-wal
+*.wav
+tmp/
+
+# Test & coverage outputs
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Env & local secrets
+.env
+.env.*
+!.env.example
