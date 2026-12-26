@@ -30,7 +30,9 @@ Large models are never bundled inside the Windows installer. Configure whichever
    - Install Ollama for Windows from `https://ollama.com`
    - Run `ollama pull qwen2.5:3b` (or click **Pull qwen2.5:3b** inside SpeakMate AI -> AI Model Manager)
 2. **faster-whisper (~145 MB `base.en` model):**
-   - Install Python 3.10–3.13+ and run `pip install faster-whisper`, OR point **Whisper Path** in AI Model Manager to a standalone `faster-whisper-xxl.exe`
+   - SpeakMate AI automatically detects a dedicated Python 3.11 environment at `%LOCALAPPDATA%\SpeakMateAI\whisper-venv\Scripts\python.exe` (or `python` on PATH with `faster-whisper` installed):
+     `py -3.11 -m venv "$env:LOCALAPPDATA\SpeakMateAI\whisper-venv" && & "$env:LOCALAPPDATA\SpeakMateAI\whisper-venv\Scripts\python.exe" -m pip install faster-whisper`
+   - Or point **Whisper Path** in AI Model Manager to a standalone `faster-whisper-xxl.exe` or custom Python executable.
 3. **Piper TTS (~65 MB voice model):**
    - Place `piper.exe` in `%LOCALAPPDATA%\SpeakMateAI\piper\piper.exe` and a voice `.onnx` + `.onnx.json` pair in `%LOCALAPPDATA%\SpeakMateAI\voices\en_US-lessac-medium.onnx` (or configure custom paths in AI Model Manager).
    - If Piper is not configured yet, SpeakMate AI automatically uses Windows' built-in offline speech synthesis so voice practice works immediately.

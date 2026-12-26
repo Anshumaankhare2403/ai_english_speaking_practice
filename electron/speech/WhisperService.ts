@@ -7,6 +7,11 @@ import type { STTAvailability, STTProvider, STTResult, TranscriptionWord } from 
 
 const execFileAsync = promisify(execFile);
 
+function isPythonExecutablePath(filePath: string): boolean {
+  const base = path.basename(filePath).toLowerCase();
+  return base.startsWith('python') || base === 'py.exe';
+}
+
 export class WhisperService implements STTProvider {
   constructor(
     private readonly getSettings: () => AppSettings,
@@ -15,7 +20,12 @@ export class WhisperService implements STTProvider {
 
   private resolveStandaloneExe(): string | null {
     const configured = this.getSettings().whisperPath.trim();
-    if (configured && configured.toLowerCase().endsWith('.exe') && fs.existsSync(configured)) {
+    if (
+      configured &&
+      configured.toLowerCase().endsWith('.exe') &&
+      !isPythonExecutablePath(configured) &&
+      fs.existsSync(configured)
+    ) {
       return configured;
     }
     const localDefault = path.join(
@@ -30,15 +40,42 @@ export class WhisperService implements STTProvider {
     return null;
   }
 
-  private resolvePythonCommand(): string {
+  private getPythonCandidates(): string[] {
+    const candidates: string[] = [];
     const configured = this.getSettings().whisperPath.trim();
-    if (configured && !configured.toLowerCase().endsWith('.exe') && fs.existsSync(configured)) {
-      return configured;
+    if (configured && isPythonExecutablePath(configured) && fs.existsSync(configured)) {
+      candidates.push(configured);
     }
-    if (configured && configured.toLowerCase().includes('python') && fs.existsSync(configured)) {
-      return configured;
+
+    const managedVenvPython = path.join(
+      process.env.LOCALAPPDATA || '',
+      'SpeakMateAI',
+      'whisper-venv',
+      'Scripts',
+      'python.exe'
+    );
+    if (managedVenvPython && fs.existsSync(managedVenvPython)) {
+      candidates.push(managedVenvPython);
     }
-    return 'python';
+
+    candidates.push('python');
+    return Array.from(new Set(candidates));
+  }
+
+  private async findWorkingPython(): Promise<string | null> {
+    for (const pythonCmd of this.getPythonCandidates()) {
+      try {
+        await execFileAsync(
+          pythonCmd,
+          ['-c', 'import faster_whisper; print(faster_whisper.__version__)'],
+          { timeout: 8000, windowsHide: true }
+        );
+        return pythonCmd;
+      } catch {
+        // Try next candidate
+      }
+    }
+    return null;
   }
 
   async checkAvailability(): Promise<STTAvailability> {
@@ -51,26 +88,21 @@ export class WhisperService implements STTProvider {
       };
     }
 
-    const pythonCmd = this.resolvePythonCommand();
-    try {
-      await execFileAsync(
-        pythonCmd,
-        ['-c', 'import faster_whisper; print(faster_whisper.__version__)'],
-        { timeout: 6000, windowsHide: true }
-      );
+    const pythonCmd = await this.findWorkingPython();
+    if (pythonCmd) {
       return {
         available: true,
         mode: 'python-module',
         detail: `Local faster-whisper Python module ready (${pythonCmd})`,
       };
-    } catch {
-      return {
-        available: false,
-        mode: 'missing',
-        detail:
-          'faster-whisper is not installed yet. Install via "pip install faster-whisper" or configure a standalone binary in Model Manager.',
-      };
     }
+
+    return {
+      available: false,
+      mode: 'missing',
+      detail:
+        'faster-whisper is not installed yet. Install via Python 3.11+ ("pip install faster-whisper") or configure a binary path in Model Manager.',
+    };
   }
 
   async transcribe(
@@ -120,7 +152,7 @@ export class WhisperService implements STTProvider {
       };
     }
 
-    const pythonCmd = this.resolvePythonCommand();
+    const pythonCmd = (await this.findWorkingPython()) ?? this.getPythonCandidates()[0];
     const { stdout } = await execFileAsync(
       pythonCmd,
       [
