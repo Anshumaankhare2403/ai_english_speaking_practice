@@ -66,6 +66,7 @@ function SetupWizardInner() {
   );
   const [dailyMinutes, setDailyMinutes] = useState(user?.dailyTargetMinutes ?? 15);
   const [aiMode, setAiMode] = useState<AIMode>(settings?.aiMode ?? 'auto');
+  const [geminiApiKey, setGeminiApiKey] = useState('');
   const [micTesting, setMicTesting] = useState(false);
   const [micEnergy, setMicEnergy] = useState(0);
   const [micVerified, setMicVerified] = useState(false);
@@ -120,8 +121,26 @@ function SetupWizardInner() {
       });
       setUser(updatedUser);
 
-      const updatedSettings = await speakmate.settings.update({ aiMode });
-      setSettings(updatedSettings);
+      const updatedSettings = await speakmate.settings.update({
+        aiMode,
+        ...(geminiApiKey.trim()
+          ? {
+              cloudProvider: 'gemini' as const,
+              cloudBaseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+              cloudModel: 'gemini-2.5-flash',
+              allowCloudAI: true,
+            }
+          : {}),
+      });
+      if (geminiApiKey.trim()) {
+        const withKey = await speakmate.settings.saveApiKey({
+          kind: 'cloud-llm',
+          apiKey: geminiApiKey.trim(),
+        });
+        setSettings(withKey);
+      } else {
+        setSettings(updatedSettings);
+      }
 
       await Promise.all([refreshDashboard(), refreshAIStatus(), refreshDependencies()]);
       setWizardOpen(false);
@@ -349,6 +368,24 @@ function SetupWizardInner() {
                 SpeakMate AI never downloads multi-gigabyte models automatically during installation. You can pull local models or add a Cloud API key anytime in AI Model Manager.
               </p>
             </div>
+
+            {(aiMode === 'online' || aiMode === 'auto') && (
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-elevated)] p-4 space-y-2">
+                <label className="block text-xs font-semibold text-[var(--text-primary)]">
+                  Optional: Connect Google Gemini (gemini-2.5-flash)
+                </label>
+                <Input
+                  type="password"
+                  value={geminiApiKey}
+                  onChange={(e) => setGeminiApiKey(e.target.value)}
+                  placeholder="Paste Gemini API key (AIza...) — stored in Windows Credential Manager"
+                  data-testid="wizard-gemini-key-input"
+                />
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Leave empty to stay 100% offline with Ollama, or paste a Gemini key from aistudio.google.com/apikey.
+                </p>
+              </div>
+            )}
           </div>
         )}
 

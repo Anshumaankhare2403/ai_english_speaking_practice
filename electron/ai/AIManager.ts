@@ -219,7 +219,7 @@ export class AIManager {
           { role: 'user', content: 'ping' },
         ],
         expectJson: true,
-        maxTokens: 60,
+        maxTokens: 512,
         temperature: 0,
       });
 

@@ -10,9 +10,9 @@ export const DEFAULT_APP_SETTINGS: Omit<
   aiMode: 'auto',
   ollamaBaseUrl: 'http://127.0.0.1:11434',
   ollamaModel: 'qwen2.5:3b',
-  cloudProvider: 'openai',
-  cloudBaseUrl: 'https://api.openai.com/v1',
-  cloudModel: 'gpt-4o-mini',
+  cloudProvider: 'gemini',
+  cloudBaseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+  cloudModel: 'gemini-2.5-flash',
   cloudTimeoutMs: 25000,
   allowCloudAI: false,
   allowCloudSpeech: false,
@@ -36,12 +36,12 @@ export const CLOUD_PROVIDER_DEFAULTS: Record<
   CloudProviderPreset,
   { baseUrl: string; defaultModel: string }
 > = {
-  openai: { baseUrl: 'https://api.openai.com/v1', defaultModel: 'gpt-4o-mini' },
-  groq: { baseUrl: 'https://api.groq.com/openai/v1', defaultModel: 'llama-3.1-8b-instant' },
   gemini: {
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
     defaultModel: 'gemini-2.5-flash',
   },
+  openai: { baseUrl: 'https://api.openai.com/v1', defaultModel: 'gpt-4o-mini' },
+  groq: { baseUrl: 'https://api.groq.com/openai/v1', defaultModel: 'llama-3.1-8b-instant' },
   openrouter: { baseUrl: 'https://openrouter.ai/api/v1', defaultModel: 'qwen/qwen-2.5-7b-instruct' },
   anthropic: { baseUrl: 'https://api.anthropic.com/v1', defaultModel: 'claude-3-5-haiku-latest' },
   custom: { baseUrl: 'https://api.openai.com/v1', defaultModel: 'gpt-4o-mini' },

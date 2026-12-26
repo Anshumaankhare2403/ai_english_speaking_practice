@@ -32,6 +32,12 @@ const CLOUD_PRESETS: Array<{
   defaultModel: string;
 }> = [
   {
+    id: 'gemini',
+    label: 'Google Gemini',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+    defaultModel: 'gemini-2.5-flash',
+  },
+  {
     id: 'openai',
     label: 'OpenAI',
     baseUrl: 'https://api.openai.com/v1',
@@ -42,12 +48,6 @@ const CLOUD_PRESETS: Array<{
     label: 'Groq',
     baseUrl: 'https://api.groq.com/openai/v1',
     defaultModel: 'llama-3.1-8b-instant',
-  },
-  {
-    id: 'gemini',
-    label: 'Google Gemini (OpenAI Compat)',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-    defaultModel: 'gemini-2.5-flash',
   },
   {
     id: 'openrouter',
@@ -117,12 +117,12 @@ function ModelManagerInner() {
   const [ollamaUrl, setOllamaUrl] = useState(settings?.ollamaBaseUrl ?? 'http://127.0.0.1:11434');
   const [ollamaModel, setOllamaModel] = useState(settings?.ollamaModel ?? 'qwen2.5:3b');
   const [cloudProvider, setCloudProvider] = useState<CloudProviderPreset>(
-    settings?.cloudProvider ?? 'openai'
+    settings?.cloudProvider ?? 'gemini'
   );
   const [cloudBaseUrl, setCloudBaseUrl] = useState(
-    settings?.cloudBaseUrl ?? 'https://api.openai.com/v1'
+    settings?.cloudBaseUrl ?? 'https://generativelanguage.googleapis.com/v1beta'
   );
-  const [cloudModel, setCloudModel] = useState(settings?.cloudModel ?? 'gpt-4o-mini');
+  const [cloudModel, setCloudModel] = useState(settings?.cloudModel ?? 'gemini-2.5-flash');
   const [allowCloudAI, setAllowCloudAI] = useState(Boolean(settings?.allowCloudAI));
   const [apiKeyInput, setApiKeyInput] = useState('');
 
@@ -191,14 +191,20 @@ function ModelManagerInner() {
 
   const handleSaveCloudConfig = async () => {
     try {
+      const hasNewKey = Boolean(apiKeyInput.trim());
+      const nextAllowCloud = hasNewKey ? true : allowCloudAI;
+      if (hasNewKey && !allowCloudAI) {
+        setAllowCloudAI(true);
+      }
+
       const updated = await speakmate.settings.update({
         cloudProvider,
         cloudBaseUrl: cloudBaseUrl.trim(),
         cloudModel: cloudModel.trim(),
-        allowCloudAI,
+        allowCloudAI: nextAllowCloud,
       });
       setSettings(updated);
-      if (apiKeyInput.trim()) {
+      if (hasNewKey) {
         const withKey = await speakmate.settings.saveApiKey({
           kind: 'cloud-llm',
           apiKey: apiKeyInput.trim(),
@@ -558,8 +564,11 @@ function ModelManagerInner() {
                   placeholder={
                     settings?.hasCloudApiKey
                       ? `Stored: ${settings.cloudApiKeyMasked} (enter to replace)`
-                      : 'sk-...'
+                      : cloudProvider === 'gemini'
+                        ? 'AIza... (from Google AI Studio)'
+                        : 'sk-...'
                   }
+                  data-testid="cloud-api-key-input"
                 />
                 {settings?.hasCloudApiKey && (
                   <Button variant="outline" size="icon" onClick={() => void handleDeleteApiKey()}>
@@ -567,6 +576,15 @@ function ModelManagerInner() {
                   </Button>
                 )}
               </div>
+              {cloudProvider === 'gemini' && (
+                <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
+                  Get a Gemini API key at{' '}
+                  <span className="font-mono text-[var(--text-secondary)]">
+                    aistudio.google.com/apikey
+                  </span>{' '}
+                  (stored in Windows Credential Manager).
+                </p>
+              )}
             </div>
 
             <div className="flex items-center justify-between pt-1">

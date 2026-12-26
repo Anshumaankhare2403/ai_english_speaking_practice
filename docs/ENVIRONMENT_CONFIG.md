@@ -20,9 +20,9 @@ All privacy switches live in **Settings -> Offline Preferences, Privacy & Data M
 
 In **AI Model Manager -> Cloud AI Provider**, choose a preset or enter any OpenAI-compatible base URL:
 
+- **Google Gemini (Default Cloud Preset):** `https://generativelanguage.googleapis.com/v1beta` (`gemini-2.5-flash`) — OpenAI-compatible URL `https://generativelanguage.googleapis.com/v1beta/openai` is also supported.
 - **OpenAI:** `https://api.openai.com/v1` (`gpt-4o-mini`)
 - **Groq:** `https://api.groq.com/openai/v1` (`llama-3.1-8b-instant`)
-- **Google Gemini (OpenAI Compat):** `https://generativelanguage.googleapis.com/v1beta/openai` (`gemini-2.5-flash`)
 - **OpenRouter:** `https://openrouter.ai/api/v1` (`qwen/qwen-2.5-7b-instruct`)
 - **Anthropic Claude:** `https://api.anthropic.com/v1` (`claude-3-5-haiku-latest`)
 
